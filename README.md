@@ -180,6 +180,33 @@ index.html?site=engr&count=4&dwell=15&category=research
 
 ---
 
+## The featured events slide
+
+The next three events from a department's events page, large and bold: photo,
+a big red day number with weekday and month, the event name, and the time and
+place in AP style.
+
+```
+https://billboard.engr.it/news-slides/featured-events.html?site=engr&count=3
+```
+
+Billboard settings: 20 seconds, reload **Yes**.
+
+| Parameter | Default | Notes |
+| --- | --- | --- |
+| `site` | `engr` | Key from `featured_events` in `config.php` |
+| `count` | `3` | 1-4 events in one row |
+| `refresh` | `900` | Seconds between data refreshes |
+| `label` | site label | Overrides the line above "Upcoming Events" |
+
+`api/featured-events.php` reads the same calendar.ncsu.edu (Localist) widget the
+department page embeds; for `engr` that is engr.ncsu.edu/events, which uses the
+`college_of_engineering` department. The widget is read instead of the Localist
+API because the API's group filter returns fewer events for the same department,
+so the slide and the page would disagree. Events drop off once they end, checked
+on every response and again in the browser each minute. To add a department,
+copy its widget parameters into a new `featured_events` entry.
+
 ## The Instagram slide
 
 A second slide shows recent Instagram posts as four white cards on a Wolfpack Red

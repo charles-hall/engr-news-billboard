@@ -242,6 +242,27 @@ return [
         ],
     ],
 
+    /* ------------------------------------------------ Featured events slide */
+
+    /**
+     * Big-and-bold upcoming events, used by api/featured-events.php and
+     * featured-events.html.
+     *
+     * Each entry mirrors the calendar.ncsu.edu (Localist) widget a department
+     * page already embeds, so the slide always shows what that page shows.
+     * 'widget' takes the widget's own query parameters; copy them from the
+     * page's widget script tag. 'page' is printed in the slide footer.
+     */
+    'featured_events' => [
+        'engr' => [
+            'host'      => 'calendar.ncsu.edu',
+            'label'     => 'College of Engineering',
+            'page'      => 'engr.ncsu.edu/events',
+            'widget'    => ['schools' => 'ncsu', 'departments' => 'college_of_engineering', 'days' => 365],
+            'cache_ttl' => 1800,
+        ],
+    ],
+
     /* ------------------------------------------------------ Instagram slide */
 
     /**

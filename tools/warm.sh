@@ -75,6 +75,11 @@ for site in $IG_SITES; do
     warm_one "instagram:$site" "$BILLBOARD_URL/api/instagram.php?site=$site&refresh=1"
 done
 
+# Featured events (featured-events.html). Keys from config.php's featured_events.
+for site in ${FEATURED_SITES-engr}; do
+    warm_one "featured-events:$site" "$BILLBOARD_URL/api/featured-events.php?site=$site&refresh=1"
+done
+
 # Set WARM_EVENTS=0 to skip.
 if [ "${WARM_EVENTS:-1}" = "1" ]; then
     warm_one "events" "$BILLBOARD_URL/api/events.php?refresh=1"
