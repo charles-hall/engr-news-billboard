@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NC State Featured Events Slide</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Digital signage slide showing the next three upcoming events from a department's events page, large and bold.">
+
+<link rel="preload" href="assets/fonts/roboto-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/featured-events.css">
+</head>
+<body>
+
+<div id="stage" class="fe-stage" aria-live="polite">
+
+  <header class="fe-header">
+    <div class="fe-header-text">
+      <p id="feEyebrow" class="fe-eyebrow">College of Engineering</p>
+      <h1 class="fe-title">Upcoming Events</h1>
+    </div>
+  </header>
+
+  <div id="feGrid" class="fe-grid"><!-- cards injected here --></div>
+
+  <footer class="fe-footer">
+    <span id="feSource" class="fe-source">See all events at engr.ncsu.edu/events</span>
+  </footer>
+
+</div>
+
+<template id="feCardTemplate">
+  <article class="fe-card">
+    <div class="fe-photo">
+      <img class="fe-img" alt="" decoding="async">
+      <div class="fe-photo-fallback" aria-hidden="true"><span>NC State</span></div>
+    </div>
+    <div class="fe-body">
+      <div class="fe-date">
+        <span class="fe-day"></span>
+        <span class="fe-date-text">
+          <span class="fe-weekday"></span>
+          <span class="fe-month"></span>
+        </span>
+      </div>
+      <h2 class="fe-name"></h2>
+      <p class="fe-when"></p>
+      <p class="fe-where"></p>
+    </div>
+  </article>
+</template>
+
+<script src="assets/featured-events.js"></script>
+</body>
+</html>
