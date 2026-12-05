@@ -263,6 +263,19 @@ return [
         ],
     ],
 
+    /* ---------------------------------------------- Photo of the Week slide */
+
+    /**
+     * Used by api/photo-week.php. The Apps Script URL and token are NOT kept
+     * here: put them in config.local.php on the server (not committed), which
+     * overrides these keys. See README, "Photo of the Week".
+     */
+    'photo_week' => [
+        'script_url' => '',
+        'token'      => '',
+        'cache_ttl'  => 1800,
+    ],
+
     /* ------------------------------------------------------ Instagram slide */
 
     /**
