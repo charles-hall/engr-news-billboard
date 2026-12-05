@@ -24,7 +24,8 @@
  * Each week: drop a photo into the folder. In Drive, open the file's details
  * and fill in its Description:
  *   first line            -> caption shown on the slide
- *   a line "Photo: Name"  -> photo credit
+ *   a line "Photo: Name"  -> photo credit (or end the caption with
+ *                            "Photo by Name")
  * With no description, the file name (minus the extension) is the caption.
  */
 
@@ -87,6 +88,15 @@ function parseDescription_(description, fileName) {
       caption = l;
     }
   });
+  // Credit written at the end of the caption line: "... feature. Photo by
+  // Adam Jennings" or "... (Photo: Adam Jennings)".
+  if (!credit && caption) {
+    var inline = /^(.*?)[\s,;]*\(?\s*(?:photo by|photo:|photo credit:|credit:)\s*([^()]+?)\s*\)?\.?\s*$/i.exec(caption);
+    if (inline && inline[2]) {
+      credit = inline[2].trim();
+      caption = inline[1].trim();
+    }
+  }
   if (!caption) {
     caption = String(fileName || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim();
   }
@@ -104,7 +114,7 @@ function resizedJpeg_(file) {
   var auth = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
   try {
     var meta = UrlFetchApp.fetch(
-      'https://www.googleapis.com/drive/v3/files/' + file.getId() + '?fields=thumbnailLink',
+      'https://www.googleapis.com/drive/v3/files/' + file.getId() + '?fields=thumbnailLink&supportsAllDrives=true',
       { headers: auth, muteHttpExceptions: true }
     );
     var link = JSON.parse(meta.getContentText()).thumbnailLink;
