@@ -180,6 +180,60 @@ index.html?site=engr&count=4&dwell=15&category=research
 
 ---
 
+## Photo of the Week
+
+One photo, full bleed, beside a Wolfpack Red sidebar with the caption and
+photo credit. The photo is the newest image in a Google Drive folder.
+
+```
+https://billboard.engr.it/news-slides/photo-week.html
+```
+
+Billboard settings: 15 seconds, reload **Yes**.
+
+### How the photo gets here
+
+A small Apps Script web app, `tools/apps-script/photo-of-the-week.gs`, runs as
+the person who deploys it, reads the folder and returns the newest photo
+(resized to 2400px on the long side) with its caption and credit. The folder
+stays private. `api/photo-week.php` calls the script at most every 30 minutes,
+saves the image on the server and serves it from there, so a display never
+waits on Google and never sees the token.
+
+### Setup
+
+1. Create the Drive folder. Copy its ID from the URL.
+2. At script.google.com, create a project. Paste in `photo-of-the-week.gs`, and
+   replace `appsscript.json` with the one in the same folder (Project Settings
+   > Show "appsscript.json" manifest file).
+3. Project Settings > Script properties: add `FOLDER_ID` and `TOKEN` (any long
+   random string).
+4. Deploy > New deployment > Web app. Execute as **Me**, access **Anyone**.
+   Authorize, then copy the Web app URL.
+5. On ls3, next to `config.php`, create `config.local.php` (not in git):
+
+   ```php
+   <?php
+   return [
+       'photo_week' => [
+           'script_url' => 'https://script.google.com/macros/s/.../exec',
+           'token'      => 'the same TOKEN',
+       ],
+   ];
+   ```
+
+6. Open `api/photo-week.php?refresh=1` once to confirm it returns a caption.
+7. In the Plesk scheduled task for `tools/warm.sh`, add `WARM_PHOTO_WEEK=1`
+   in front of the command so the warm-up keeps the photo fresh.
+
+### Each week
+
+Drop the photo into the folder. In Drive, open its details and set the
+**Description**: the first line is the caption; a line like `Photo: Adam
+Jennings` is the credit. With no description, the file name is the caption.
+The slide picks up the newest photo within about 30 minutes; open
+`api/photo-week.php?refresh=1` to show it right away.
+
 ## The featured events slide
 
 The next three events from a department's events page, large and bold: photo,

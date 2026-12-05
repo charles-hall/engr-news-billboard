@@ -1,0 +1,102 @@
+/* ==========================================================================
+   NC State Billboard Photo of the Week
+   Red sidebar layout per brand.ncsu.edu: a full-height Wolfpack Red column
+   beside a full-bleed photograph. Flat color, no overlays on the photo.
+   ========================================================================== */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  cursor: none;
+}
+
+.pw-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 50% 50%;
+  transform: translate(-50%, -50%);
+  background: #000;
+  font-family: 'Roboto', Arial, sans-serif;
+  overflow: hidden;
+}
+
+.pw-photo {
+  position: absolute;
+  inset: 0 560px 0 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.pw-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.pw-img.is-loaded { opacity: 1; }
+
+/* A portrait photo would lose its top and bottom to "cover", so show it
+   whole on black instead. */
+.pw-img.is-portrait { object-fit: contain; }
+
+.pw-side {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 560px;
+  box-sizing: border-box;
+  padding: 96px 64px 88px;
+  background: #CC0000;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+}
+
+.pw-eyebrow {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pw-title {
+  margin: 0;
+  font-family: 'Roboto Condensed', 'Roboto', Arial, sans-serif;
+  font-weight: 700;
+  font-size: 96px;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.pw-rule {
+  display: block;
+  width: 96px;
+  height: 10px;
+  background: #FFFFFF;
+  margin: 40px 0 36px;
+}
+
+.pw-caption {
+  margin: 0;
+  font-size: 38px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+  overflow: hidden;
+}
+
+.pw-credit {
+  margin: auto 0 0;
+  font-size: 26px;
+  font-weight: 700;
+}

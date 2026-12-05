@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NC State Engineering Photo of the Week</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Digital signage slide showing the College of Engineering photo of the week.">
+
+<link rel="preload" href="assets/fonts/roboto-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/photo-week.css">
+</head>
+<body>
+
+<div id="stage" class="pw-stage" aria-live="polite">
+  <div class="pw-photo">
+    <img id="pwImg" class="pw-img" alt="" decoding="async">
+  </div>
+  <aside class="pw-side">
+    <p class="pw-eyebrow">College of Engineering</p>
+    <h1 class="pw-title">Photo of the Week</h1>
+    <span class="pw-rule" aria-hidden="true"></span>
+    <p id="pwCaption" class="pw-caption"></p>
+    <p id="pwCredit" class="pw-credit"></p>
+  </aside>
+</div>
+
+<script src="assets/photo-week.js"></script>
+</body>
+</html>

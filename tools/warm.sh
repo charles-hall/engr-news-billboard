@@ -80,6 +80,12 @@ for site in ${FEATURED_SITES-engr}; do
     warm_one "featured-events:$site" "$BILLBOARD_URL/api/featured-events.php?site=$site&refresh=1"
 done
 
+# Photo of the Week (photo-week.html). Off until config.local.php is in place;
+# set WARM_PHOTO_WEEK=1 in the scheduled task to turn it on.
+if [ "${WARM_PHOTO_WEEK:-0}" = "1" ]; then
+    warm_one "photo-week" "$BILLBOARD_URL/api/photo-week.php?refresh=1"
+fi
+
 # Set WARM_EVENTS=0 to skip.
 if [ "${WARM_EVENTS:-1}" = "1" ]; then
     warm_one "events" "$BILLBOARD_URL/api/events.php?refresh=1"
