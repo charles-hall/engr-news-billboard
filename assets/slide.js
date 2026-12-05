@@ -13,9 +13,14 @@
      tag=slug            limit to a tag slug
      kenburns=0          disable the slow photo push
      direct=1            skip the PHP proxy and query WordPress from the browser
+     sites=all           all-department mode: newest stories from several
+                         departments in one deck. "all" means every academic
+                         department; or list keys, e.g. sites=csc,ece,mae
+     per=1               stories per department in all-department mode (1-3)
 
-   Example:
+   Examples:
      index.html?site=csc&count=5&dwell=12
+     index.html?sites=all&dwell=10
    ========================================================================== */
 
 (function () {
@@ -32,8 +37,28 @@
     category: (params.get('category') || '').replace(/[^a-z0-9_-]/gi, ''),
     tag:      (params.get('tag') || '').replace(/[^a-z0-9_-]/gi, ''),
     kenburns: params.get('kenburns') !== '0',
-    direct:   params.get('direct') === '1'
+    direct:   params.get('direct') === '1',
+    sites:    parseSites(params.get('sites')),
+    per:      clamp(parseInt(params.get('per'), 10) || 1, 1, 3)
   };
+
+  // Academic departments, in the order the college lists them. engr is left
+  // out on purpose: it is the college, not a department, and has its own slide.
+  var ALL_DEPARTMENTS = ['bme', 'cbe', 'ccee', 'csc', 'ece', 'ise', 'mse', 'mae', 'ne'];
+
+  // The warm-up task (tools/warm.sh) fills each department's cache at this
+  // count, and feed.php keys its cache on count, so asking for exactly this
+  // many and slicing in the browser keeps all-department mode on warm caches.
+  var WARM_COUNT = 5;
+
+  function parseSites(raw) {
+    if (!raw) { return null; }
+    raw = String(raw).toLowerCase();
+    if (raw === 'all') { return 'all'; }
+    var list = raw.split(',').map(function (k) { return k.replace(/[^a-z0-9_-]/g, ''); })
+                  .filter(Boolean);
+    return list.length ? list : null;
+  }
 
   // Used only by the browser-side fallback path, so the slide still works if
   // the PHP proxy is unavailable or the files are hosted somewhere static.
@@ -194,7 +219,48 @@
     };
   }
 
+  /**
+   * All-department mode: one request per department, in parallel, through the
+   * same proxy as single-site mode. A department that fails is skipped rather
+   * than taking the whole slide down. Stories carry their own department name
+   * and accent, and the deck is ordered newest first.
+   */
+  function loadMulti() {
+    var keys = CONFIG.sites === 'all' ? ALL_DEPARTMENTS : CONFIG.sites;
+    var bucket = String(Math.floor(Date.now() / 30000));
+
+    var requests = keys.map(function (key) {
+      var q = new URLSearchParams({ site: key, count: String(WARM_COUNT), _: bucket });
+      return fetch('api/feed.php?' + q.toString(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.posts || !data.posts.length) { return []; }
+          var site = data.site || {};
+          return data.posts.slice(0, CONFIG.per).map(function (post) {
+            post.siteName = site.name || (DIRECT_HOSTS[key] && DIRECT_HOSTS[key].label) || key;
+            post.accent   = site.accent || (DIRECT_HOSTS[key] && DIRECT_HOSTS[key].accent) || '';
+            return post;
+          });
+        })
+        .catch(function () { return []; });
+    });
+
+    return Promise.all(requests).then(function (lists) {
+      var posts = [].concat.apply([], lists);
+      if (!posts.length) { throw new Error('no department feeds answered'); }
+      posts.sort(function (a, b) {
+        return String(b.dateISO || '').localeCompare(String(a.dateISO || ''));
+      });
+      return {
+        site: { name: 'College of Engineering', host: '', multi: true },
+        posts: posts
+      };
+    });
+  }
+
   function loadFeed() {
+    if (CONFIG.sites) { return loadMulti(); }
+
     var chain = CONFIG.direct
       ? Promise.reject(new Error('direct mode'))
       : fetch(proxyUrl(), { cache: 'no-store' }).then(function (r) {
@@ -262,7 +328,7 @@
     slides = [];
 
     data.posts.forEach(function (post, i) {
-      var node = buildSlide(post, siteName, accent);
+      var node = buildSlide(post, post.siteName || siteName, post.accent || accent);
       deck.appendChild(node);
       slides.push(node);
 
@@ -271,7 +337,9 @@
       dotsWrap.appendChild(dot);
     });
 
-    footerSource.textContent = host ? 'News from ' + host : siteName;
+    footerSource.textContent = (data.site && data.site.multi)
+      ? 'News from across the College of Engineering'
+      : (host ? 'News from ' + host : siteName);
 
     // Sizes every headline to the room its panel can spare, now and again
     // once the brand faces are in. See assets/fit.js.
@@ -348,7 +416,9 @@
     scaleStage();
     window.addEventListener('resize', scaleStage);
 
-    showStatus('Loading news', 'Fetching the latest stories from ' + CONFIG.site + '.ncsu.edu.');
+    showStatus('Loading news', CONFIG.sites
+      ? 'Fetching the latest stories from across the college.'
+      : 'Fetching the latest stories from ' + CONFIG.site + '.ncsu.edu.');
 
     function attempt() {
       loadFeed()

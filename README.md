@@ -233,6 +233,30 @@ Drop the photo into the folder. In Drive, open its details and set the
 Jennings` is the credit. With no description, the file name is the caption.
 The slide picks up the newest photo within about 30 minutes; open
 `api/photo-week.php?refresh=1` to show it right away.
+## All-department news
+
+The same news slide, but one deck built from several departments: the newest
+story from each academic department, newest first, each with its own
+department name and accent color.
+
+```
+https://billboard.engr.it/news-slides/index.html?sites=all&dwell=10
+```
+
+Billboard duration: stories x dwell. With nine departments at one story each
+and `dwell=10`, that is 90 seconds. Reload **Yes**.
+
+| Parameter | Default | Notes |
+| --- | --- | --- |
+| `sites` | none | `all` for every academic department (bme, cbe, ccee, csc, ece, ise, mse, mae, ne), or a comma list of keys |
+| `per` | `1` | Stories per department, 1-3 |
+| `dwell` | `12` | Seconds per story |
+
+`engr` is left out of `all` because it is the college, not a department; add it
+to a list if wanted. Each department is fetched through `api/feed.php` at
+count 5, the count `tools/warm.sh` keeps warm, and sliced in the browser, so
+this mode never waits on a cold department site. A department whose feed fails
+is skipped and the rest still show.
 
 ## The featured events slide
 
